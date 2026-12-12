@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Для тебя ❄</title>
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: linear-gradient(#1f2550, #515d99);
+        color: #fff;
+        font:
+          18px system-ui,
+          sans-serif;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      #bubble {
+        margin: 12px auto 0;
+        background: #fff;
+        color: #1a1210;
+        padding: 12px 18px;
+        border-radius: 18px;
+        min-height: 50px;
+        max-width: 90%;
+        text-align: center;
+      }
+      #stage {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+      }
+      #stage > svg {
+        width: 100%;
+        height: 100%;
+      }
+      #ui {
+        min-height: 90px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+      }
+      button,
+      input {
+        font: inherit;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 22px;
+      }
+      button {
+        background: #ff8fab;
+        color: #1a1210;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+      }
+      input {
+        width: 180px;
+      }
+      .h {
+        transform-origin: 368px 420px;
+        transition: transform 0.5s;
+      }
+      .shy .h {
+        transform: rotate(6deg);
+      }
+      .ask .h {
+        transform: rotate(-4deg);
+      }
+      #brows {
+        transition: transform 0.3s;
+      }
+      .ask #brows,
+      .wow #brows {
+        transform: translateY(-8px);
+      }
+      .eye,
+      #red {
+        transition: 0.2s;
+      }
+      .shut,
+      #red {
+        opacity: 0;
+      }
+      .shy #red {
+        opacity: 1;
+      }
+      .blink .eye,
+      .happy .eye {
+        opacity: 0;
+      }
+      .blink .shut,
+      .happy .shut {
+        opacity: 1;
+      }
+      .happy .shut {
+        transform-origin: 368px 320px;
+        transform: scaleY(-1);
+      }
+      .pop {
+        position: absolute;
+        left: 50%;
+        bottom: 4%;
+        translate: -50% 0;
+        animation: in 0.6s;
+      }
+      @keyframes in {
+        from {
+          transform: translateY(60px);
+          opacity: 0;
+        }
+      }
+      .flame {
+        transform-box: fill-box;
+        transform-origin: bottom;
+        animation: fl 0.3s infinite alternate;
+        transition: opacity 0.4s;
+      }
+      @keyframes fl {
+        to {
+          scale: 0.85 1.15;
+        }
+      }
+      .out .flame {
+        opacity: 0;
+      }
+      #env {
+        cursor: pointer;
+        background: none;
+        padding: 0;
+      }
+      #sheet {
+        position: fixed;
+        left: 5%;
+        right: 5%;
+        bottom: 0;
+        height: 78%;
+        background: #fffaf0;
+        color: #3a241c;
+        border-radius: 22px 22px 0 0;
+        padding: 14px 22px;
+        text-align: center;
+        transform: translateY(calc(100% - 150px));
+        transition: transform 0.5s;
+        touch-action: none;
+        cursor: grab;
+        box-shadow: 0 -8px 30px #0006;
+        overflow: auto;
+        z-index: 2;
+      }
+      #sheet {
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      #sheet.open small {
+        visibility: hidden;
+      }
+      #sheet.open {
+        transform: none;
+      }
+      #sheet[hidden] {
+        display: none;
+      }
+      #sheet p {
+        line-height: 1.6;
+      }
+      #sheet:not(.open) .body {
+        visibility: hidden;
+      }
+      .snow {
+        position: fixed;
+        top: -10px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #fff;
+        opacity: 0.7;
+        pointer-events: none;
+        animation: fall linear infinite;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(105vh);
+        }
+      }
+      /* iPhone 11 (414×896) и другие телефоны */
+      body {
+        height: 100vh;
+        height: 100dvh;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right)
+          env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+      input {
+        background: #fff;
+        color: #1a1210;
+        font-size: 18px;
+        -webkit-user-select: text;
+        user-select: text;
+        touch-action: manipulation;
+        -webkit-appearance: none;
+      }
+      #ui .row {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+        max-width: 420px;
+      }
+      #ui .row input {
+        flex: 1;
+        min-width: 0;
+      }
+      #ui.typing {
+        order: -1;
+        position: relative;
+        z-index: 5;
+      }
+      @media (max-width: 500px) {
+        #bubble {
+          font-size: 17px;
+          width: calc(100% - 24px);
+        }
+        button {
+          min-height: 48px;
+        }
+        #sheet {
+          left: 0;
+          right: 0;
+          padding-bottom: calc(20px + env(safe-area-inset-bottom));
+        }
+      }
+      .prop {
+        position: absolute;
+        border: 0;
+        background: none;
+        padding: 0;
+        line-height: 0;
+        transition:
+          left 0.9s,
+          bottom 0.9s,
+          rotate 0.9s;
+        touch-action: manipulation;
+      }
+      button.prop {
+        background: none;
+        border-radius: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bubble">❄</div>
+    <div id="stage">
+      <svg viewBox="150 130 436 1110" role="img" aria-label="Девушка">
+        <defs>
+          <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3b1d0e" />
+            <stop offset="1" stop-color="#b0713f" />
+          </linearGradient>
+          <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a1712" />
+            <stop offset="1" stop-color="#47291d" />
+          </linearGradient>
+        </defs>
+        <g class="h">
+          <path
+            d="M368 148 C262 148 228 228 232 320 C236 420 215 480 222 560 C228 625 250 655 290 668 C330 640 406 640 446 668 C486 655 508 625 514 560 C521 480 500 420 504 320 C508 228 474 148 368 148Z"
+            fill="url(#hair)"
+            stroke="#1a1210"
+            stroke-width="5"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M258 380 Q260 500 248 600 M478 380 Q476 500 488 600"
+            fill="none"
+            stroke="#5a382a"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+        <path
+          d="M292 1208 q-30 6 -26 22 q40 10 78 0 l0 -22Z"
+          fill="#f4f2ee"
+          stroke="#1a1210"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M444 1208 q30 6 26 22 q-40 10 -78 0 l0 -22Z"
+          fill="#f4f2ee"
+          stroke="#1a1210"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M346 375 L346 445 Q368 458 390 445 L390 375Z"
+          fill="#ffe3d3"
+          stroke="#1a1210"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M310 662 C284 700 268 760 260 850 L230 1180 Q222 1214 248 1220 Q306 1232 356 1216 L364 800 L368 770 L372 800 L380 1216 Q430 1232 488 1220 Q514 1214 506 1180 L476 850 C468 760 452 700 426 662Z"
+          fill="#1d1d21"
+          stroke="#1a1210"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M308 640 Q368 648 428 640 L431 672 Q368 682 305 672Z"
+          fill="#1d1d21"
+          stroke="#1a1210"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M318 648 l0 22"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M331 648 l0 22"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M344 648 l0 22"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M357 648 l0 22"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M370 648 l0 22"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M383 648 l0 22"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M396 648 l0 22"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M409 648 l0 22"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M422 648 l0 22"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="2"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M368 684 L368 768 M322 694 Q312 720 292 732 M414 694 Q424 720 444 732 M296 790 L268 1100 M440 790 L468 1100 M238 1182 Q290 1166 350 1188 M386 1188 Q446 1166 498 1182"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M306 446 Q286 456 280 490 L238 668 Q250 682 274 678 L322 500Z"
+          fill="#202025"
+          stroke="#1a1210"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M430 446 Q450 456 456 490 L498 668 Q486 682 462 678 L414 500Z"
+          fill="#202025"
+          stroke="#1a1210"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <circle
+          cx="254"
+          cy="693"
+          r="19"
+          fill="#ffe3d3"
+          stroke="#1a1210"
+          stroke-width="5"
+        />
+        <circle
+          cx="482"
+          cy="693"
+          r="19"
+          fill="#ffe3d3"
+          stroke="#1a1210"
+          stroke-width="5"
+        />
+        <path
+          d="M346 434 Q318 438 298 452 Q292 470 302 500 Q320 540 322 580 Q318 615 302 650 Q368 664 434 650 Q418 615 414 580 Q416 540 434 500 Q444 470 438 452 Q418 438 390 434 Q368 460 346 434Z"
+          fill="#1b1b1f"
+          stroke="#1a1210"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M316 478 Q322 500 322 512 M420 478 Q414 500 414 512 M330 596 Q344 602 352 600 M406 596 Q392 602 384 600"
+          fill="none"
+          stroke="#4a4a52"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M314 400 Q368 436 422 400 Q444 420 440 450 Q405 482 368 480 Q331 482 296 450 Q292 420 314 400Z"
+          fill="#2b2b31"
+          stroke="#1a1210"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M394 462 L428 454 L446 610 L410 616Z"
+          fill="#2b2b31"
+          stroke="#1a1210"
+          stroke-width="5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <path
+          d="M308 432 Q368 470 428 432 M330 418 Q368 444 406 418 M414 480 L428 596 M414 616 l1 15 M426 614 l2 15 M438 612 l3 15"
+          fill="none"
+          stroke="#55555f"
+          stroke-width="3"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        />
+        <g class="h">
+          <path
+            d="M270 260 C268 330 288 362 322 385 Q350 402 368 402 Q386 402 414 385 C448 362 468 330 466 260 C460 180 276 180 270 260Z"
+            fill="#ffe7d8"
+            stroke="#1a1210"
+            stroke-width="5"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <ellipse
+            cx="300"
+            cy="353"
+            rx="21"
+            ry="11"
+            fill="#ff8f9c"
+            opacity=".35"
+          />
+          <path
+            d="M290 357 l6 -9 M302 357 l6 -9"
+            fill="none"
+            stroke="#e56b7b"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <ellipse
+            cx="436"
+            cy="353"
+            rx="21"
+            ry="11"
+            fill="#ff8f9c"
+            opacity=".35"
+          />
+          <path
+            d="M426 357 l6 -9 M438 357 l6 -9"
+            fill="none"
+            stroke="#e56b7b"
+            stroke-width="2.5"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <g class="eye" style="transform-origin: 324px 312px">
+            <ellipse cx="324" cy="308" rx="27" ry="31" fill="#fff" />
+            <ellipse
+              cx="324"
+              cy="312"
+              rx="20"
+              ry="26"
+              fill="url(#iris)"
+              stroke="#3a1f12"
+              stroke-width="3"
+            />
+            <ellipse cx="324" cy="314" rx="9" ry="13" fill="#1d0e07" />
+            <circle cx="317" cy="299" r="8" fill="#fff" />
+            <circle cx="332" cy="325" r="4" fill="#fff" />
+            <path
+              d="M295 298 Q324 266 353 298"
+              fill="none"
+              stroke="#1a1210"
+              stroke-width="8"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M296 294 l-13 -7 M301 285 l-9 -10"
+              fill="none"
+              stroke="#1a1210"
+              stroke-width="4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M309 341 Q324 346 339 341"
+              fill="none"
+              stroke="#8a5a4a"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </g>
+          <path
+            class="shut"
+            d="M297 312 Q324 332 351 312"
+            fill="none"
+            stroke="#1a1210"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+          <g class="eye" style="transform-origin: 412px 312px">
+            <ellipse cx="412" cy="308" rx="27" ry="31" fill="#fff" />
+            <ellipse
+              cx="412"
+              cy="312"
+              rx="20"
+              ry="26"
+              fill="url(#iris)"
+              stroke="#3a1f12"
+              stroke-width="3"
+            />
+            <ellipse cx="412" cy="314" rx="9" ry="13" fill="#1d0e07" />
+            <circle cx="405" cy="299" r="8" fill="#fff" />
+            <circle cx="420" cy="325" r="4" fill="#fff" />
+            <path
+              d="M383 298 Q412 266 441 298"
+              fill="none"
+              stroke="#1a1210"
+              stroke-width="8"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M440 294 l13 -7 M435 285 l9 -10"
+              fill="none"
+              stroke="#1a1210"
+              stroke-width="4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M397 341 Q412 346 427 341"
+              fill="none"
+              stroke="#8a5a4a"
+              stroke-width="2.5"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </g>
+          <path
+            class="shut"
+            d="M385 312 Q412 332 439 312"
+            fill="none"
+            stroke="#1a1210"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+          <g id="brows">
+            <path
+              d="M298 263 Q320 251 348 259"
+              fill="none"
+              stroke="#2a1712"
+              stroke-width="5"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+            <path
+              d="M388 259 Q416 251 438 263"
+              fill="none"
+              stroke="#2a1712"
+              stroke-width="5"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </g>
+          <path
+            d="M368 340 q4 8 -2 10"
+            fill="none"
+            stroke="#a8705c"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <g id="red">
+            <ellipse
+              cx="300"
+              cy="350"
+              rx="30"
+              ry="17"
+              fill="#ff4d6d"
+              opacity=".5"
+            />
+            <ellipse
+              cx="436"
+              cy="350"
+              rx="30"
+              ry="17"
+              fill="#ff4d6d"
+              opacity=".5"
+            />
+          </g>
+          <path
+            id="mouth"
+            fill="#d9707a"
+            stroke="#7a3438"
+            stroke-width="3"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M368 160 C300 158 254 205 250 290 C248 360 252 430 236 500 C270 470 284 420 282 360 C281 320 284 285 292 262 C326 250 354 224 366 190 C380 225 410 252 444 262 C452 285 455 320 454 360 C452 420 466 470 500 500 C484 430 488 360 486 290 C482 205 436 158 368 160Z"
+            fill="url(#hair)"
+            stroke="#1a1210"
+            stroke-width="5"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M366 190 Q358 170 368 162 M330 190 Q290 225 276 275 M406 190 Q446 225 460 275"
+            fill="none"
+            stroke="#5a382a"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+          <path
+            d="M285 205 Q305 184 332 177 M352 172 l8 -1"
+            fill="none"
+            stroke="#9a6a52"
+            stroke-width="6"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </g>
+      </svg>
+    </div>
+    <div id="ui"><button id="start">Начать</button></div>
+    <div id="sheet" hidden>
+      <small>⬆ потяни наверх</small>
+      <h2>Ты будешь со мной…</h2>
+      <div class="body">
+        <h3>…встречать Новый год? 🎄</h3>
+        <p>
+          Не с родными, а только ты и я.<br />Давай «сбежим» из дома и проведём
+          эту зиму вместе: снег, какао, гирлянды и наши разговоры до утра если повезёт.
+        </p>
+        <p>Ты со мной? ❤</p>
+        <button id="yes">Да!</button>
+      </div>Я
+    </div>
+    <script>
+      // Тексты озвучки: файлы лежат в папке audio/ рядом с этой страницей (01.mp3, 02.mp3 …)
+      const LINES = {
+        1: "Привет, пользователь! А как тебя зовут?",/* тут ошибка */
+        2: "О, и меня тоже так зовут!",/* тут ошибка */
+        3: "Приятно познакомиться!",/* тут ошибка */
+        4: "Ты любишь зиму?",/* тут ошибка */
+        5: "Ура, я тоже!",
+        6: "Ничего, со мной полюбишь!",
+        7: "Что будем пить зимой: какао или чай?",/* тут ошибка */
+        8: "М-м, отличный выбор!",
+        9: "Что красивее: снег или гирлянды?",
+        10: "Ой, это будет так красиво!",
+        11: "А теперь давай вместе задуем торт!",
+        12: "Ура! Загадала желание?",/* тут ошибка */
+        13: "Ой, это мне конверт?",
+        14: "А ты что думаешь? На, прочитай!",
+        15: "Ой… я не то подумала!",
+        16: "Ура! Тогда это ваша зима я за вас рада)",/* тут ошибка */
+        17: "Хорошо, я подожду.",/* тут ошибка */
+        18: "На, это тебе от меня!",/* правильно */
+      };
+      const M = {
+        idle: "M349 368Q368 374 387 368Q377 385 368 384Q359 385 349 368Z",
+        a: "M351 366Q368 362 385 366Q382 392 368 392Q354 392 351 366Z",
+        o: "M358 366Q368 359 378 366Q384 378 378 386Q368 393 358 386Q352 378 358 366Z",
+        e: "M348 369Q368 366 388 369Q380 382 368 382Q356 382 348 369Z",
+      };
+      const $ = (s) => document.querySelector(s);
+      class Story {
+        constructor() {
+          this.girl = $("#stage>svg");
+          this.ui = $("#ui");
+          this.sheet = $("#sheet");
+          this.shape("idle");
+          for (let i = 0; i < 35; i++) {
+            const s = document.createElement("i");
+            s.className = "snow";
+            s.style.cssText = `left:${Math.random() * 100}%;animation-duration:${6 + Math.random() * 8}s;animation-delay:-${Math.random() * 9}s`;
+            document.body.append(s);
+          }
+          setInterval(() => {
+            this.girl.classList.add("blink");
+            setTimeout(() => this.girl.classList.remove("blink"), 130);
+          }, 3200);
+          $("#start").onclick = () => this.run();
+        }
+        shape(k) {
+          $("#mouth").setAttribute("d", M[k]);
+        }
+        wait(ms) {
+          return new Promise((r) => setTimeout(r, ms));
+        }
+        mood(m) {
+          this.girl.classList.remove("happy", "shy", "ask", "wow");
+          if (m) this.girl.classList.add(m);
+        }
+        async say(n, mood, extra = "", mute = false) {
+          this.mood(mood);
+          const text = LINES[n] + extra,
+            audio = new Audio(`audio/${String(n).padStart(2, "0")}.mp3`);
+          const sec = await new Promise((r) => {
+            audio.onloadedmetadata = () => r(audio.duration);
+            audio.onerror = () => r(0);
+            setTimeout(() => r(0), 1200);
+          });
+          if (sec) audio.play().catch(() => {});
+          const step = sec ? (sec * 1000) / text.length : 70;
+          for (let i = 0; i < text.length; i++) {
+            $("#bubble").textContent = text.slice(0, i + 1);
+            const c = text[i].toLowerCase();
+            this.shape(
+              mute
+                ? "idle"
+                : /[ая]/.test(c)
+                  ? "a"
+                  : /[оёую]/.test(c)
+                    ? "o"
+                    : /[а-я]/.test(c)
+                      ? "e"
+                      : "idle",
+            );
+            await this.wait(step);
+          }
+          this.shape("idle");
+          await this.wait(500);
+        }
+        choose(...options) {
+          return new Promise((done) =>
+            this.ui.replaceChildren(
+              ...options.map((label, i) => {
+                const b = document.createElement("button");
+                b.textContent = label;
+                b.onclick = () => {
+                  this.ui.replaceChildren();
+                  done(i);
+                };
+                return b;
+              }),
+            ),
+          );
+        }
+        askName() {
+          return new Promise((done) => {
+            this.ui.classList.add("typing");
+            this.ui.innerHTML =
+              '<div class="row"><input id="name" type="text" placeholder="Напиши своё имя" autocomplete="off" enterkeyhint="send"><button type="button" id="ok">Ответить</button></div>';
+            const send = () => {
+              const v = $("#name").value.trim();
+              if (!v) {
+                $("#name").placeholder = "Сначала напиши имя";
+                return;
+              }
+              $("#name").blur();
+              this.ui.classList.remove("typing");
+              this.ui.replaceChildren();
+              scrollTo(0, 0);
+              done(v);
+            };
+            $("#ok").onclick = send;
+            $("#name").onkeydown = (e) => {
+              if (e.key === "Enter") send();
+            };
+          });
+        }
+        cake() {
+          const candles = [50, 80, 110]
+            .map(
+              (x) =>
+                `<rect x="${x - 4}" y="25" width="8" height="30" fill="#8ec5ff"/><path class="flame" d="M${x} 2q12 16 0 23q-12-7 0-23" fill="#ffd166"/>`,
+            )
+            .join("");
+          $("#stage").insertAdjacentHTML(
+            "beforeend",
+            `<svg class="pop" id="cake" width="190" height="140" viewBox="0 0 160 130" style="width:190px;height:140px">${candles}<rect x="15" y="55" width="130" height="65" rx="12" fill="#ffb3c6"/><path d="M15 68q16 22 32 0q16 22 33 0q16 22 33 0q16 22 32 0v-6q0-7-12-7H27q-12 0-12 7z" fill="#fff"/></svg>`,
+          );
+          this.ui.innerHTML = '<button id="blow">Держи, чтобы дуть 🌬</button>';
+          return new Promise((done) => {
+            let t;
+            const b = $("#blow");
+            const down = () => {
+              this.mood("happy");
+              this.shape("o");
+              t = setTimeout(() => {
+                $("#cake").classList.add("out");
+                this.ui.replaceChildren();
+                done();
+              }, 1500);
+            };
+            const up = () => {
+              clearTimeout(t);
+              this.shape("idle");
+            };
+            b.onpointerdown = down;
+            b.onpointerup = b.onpointerleave = b.onpointercancel = up;
+            b.onkeydown = (e) => {
+              if (!e.repeat && e.key === " ") down();
+            };
+            b.onkeyup = up;
+          });
+        }
+        async roses() {
+          const rose = (x, y) =>
+            `<path d="M${x} ${y}L50 105" stroke="#3f8f4f" stroke-width="4"/><circle cx="${x}" cy="${y}" r="15" fill="#fff" stroke="#c9c3b5" stroke-width="2"/><path d="M${x - 7} ${y}q7-10 14 0q-7 8-10 0q3-5 6 0" fill="none" stroke="#c9c3b5" stroke-width="2"/>`;
+          $("#stage").insertAdjacentHTML(
+            "beforeend",
+            `<div class="prop" id="roses" style="left:4%;bottom:110%"><svg width="90" height="100" viewBox="0 0 100 120">${rose(25, 35)}${rose(75, 35)}${rose(50, 18)}<path d="M25 70L75 70L55 118L45 118Z" fill="#ffc2d1"/></svg></div>`,
+          );
+          const r = $("#roses");
+          await this.wait(100);
+          r.style.bottom = "1%";
+          r.style.rotate = "25deg";
+          await this.wait(1000);
+          this.mood("wow");
+          await this.say(18, "happy", "", true);
+        }
+        async envelope() {
+          $("#stage").insertAdjacentHTML(
+            "beforeend",
+            '<button class="prop pop" id="env" aria-label="Конверт" style="left:50%;bottom:36%"><svg width="130" height="90" viewBox="0 0 130 90"><rect x="3" y="3" width="124" height="84" rx="8" fill="#fffaf0" stroke="#1a1210" stroke-width="4"/><path d="M5 8L65 52L125 8" fill="none" stroke="#1a1210" stroke-width="4"/><text x="65" y="75" text-anchor="middle" font-size="24">❤</text></svg></button>',
+          );
+          const e = $("#env");
+          await this.wait(1500);
+          e.innerHTML =
+            '<svg width="100" height="130" viewBox="0 0 100 130"><rect x="3" y="3" width="94" height="124" rx="6" fill="#fffaf0" stroke="#1a1210" stroke-width="3"/><path d="M18 30h64M18 50h64M18 70h64M18 90h40" stroke="#b79c8c" stroke-width="4"/></svg>';
+          this.mood("ask");
+          $("#bubble").textContent = "(читает…)";
+          await this.wait(2200);
+          this.mood("shy");
+          await this.wait(1000);
+          await this.say(14, "shy");
+          e.style.left = "80%";
+          e.style.bottom = "2%";
+          e.style.rotate = "385deg";
+          await this.wait(1000);
+          await new Promise((done) => {
+            const pick = () => {
+              e.remove();
+              this.ui.replaceChildren();
+              done();
+            };
+            this.ui.innerHTML = '<button id="pick">Подобрать листок ✉</button>';
+            $("#pick").onclick = e.onclick = pick;
+          });
+        }
+        letter() {
+          const s = this.sheet;
+          s.hidden = false;
+          return new Promise((done) => {
+            let y = null;
+            const open = () => {
+              s.classList.add("open");
+              s.onpointerdown = s.onpointermove = s.onclick = null;
+              done();
+            };
+            s.onpointerdown = (e) => {
+              y = e.clientY;
+              s.setPointerCapture(e.pointerId);
+            };
+            s.onpointermove = (e) => {
+              if (y !== null && y - e.clientY > 60) open();
+            };
+            s.onpointerup = () => (y = null);
+            s.onclick = (e) => {
+              if (e.detail === 2) open();
+            };
+          });
+        }
+        async run() {
+          this.ui.replaceChildren();
+          await this.roses();
+          await this.say(1, "ask");
+          const name = await this.askName();
+          if (["кира", "kira"].includes(name.toLowerCase()))
+            await this.say(2, "happy");
+          else await this.say(3, "happy", ` (${name})`);
+          await this.say(4, "ask");
+          await this.say(
+            (await this.choose("Да ❄", "Не очень")) ? 6 : 5,
+            "happy",
+          );
+          await this.say(7, "ask");
+          await this.choose("Какао ☕", "Чай 🍵");
+          await this.say(8, "happy");
+          await this.say(9, "ask");
+          await this.choose("Снег", "Гирлянды");
+          await this.say(10, "wow");
+          await this.say(11, "happy");
+          await this.cake();
+          await this.say(12, "happy");
+          $("#cake").remove();
+          await this.say(13, "wow");
+          await this.envelope();
+          await this.letter();
+          const answer = new Promise((r) => {
+            $("#yes").onclick = () => r(16);
+            $("#think").onclick = () => r(17);
+          });
+          const n = await answer;
+          this.sheet.hidden = true;
+          await this.say(15, "shy");
+          await this.say(n, "happy");
+        }
+      }
+      new Story();
+    </script>
+  </body>
+</html>
